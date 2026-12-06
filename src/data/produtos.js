@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 // sempre enxergam a versão mais recente.
 export const TIPOS = [] // ['Guias', 'Brajás', ...]
 export const LINHAS = {} // { Orixás: ['Iemanjá', ...], Entidades: [...] }
-export const PRODUTOS = [] // [{ id, nome, tipo, linha, divisao, preco, cores, destaque, imagem }]
+export const PRODUTOS = [] // [{ id, nome, tipo, linha, divisao, preco, cores, destaque, imagem, descricao, disponivel }]
 
 // Números de identificação do banco, usados só pelos serviços ao gravar
 export const IDS = { tipos: {}, linhas: {}, divisoes: {} }
@@ -14,15 +14,23 @@ function limpar(objeto) {
   Object.keys(objeto).forEach((chave) => delete objeto[chave])
 }
 
+const CAMPOS_PRODUTO = 'id, nome, tipo_id, linha_id, divisao_id, preco, cores, destaque, foto_url'
+
+async function buscarProdutos() {
+  const consulta = (campos) => supabase.from('produtos').select(campos).order('id', { ascending: false })
+  const resposta = await consulta(`${CAMPOS_PRODUTO}, descricao, disponivel`)
+  // 42703 = coluna não existe: o banco ainda não recebeu o supabase/schema.sql novo.
+  // Mostra o catálogo mesmo assim, sem descrição e com tudo disponível.
+  if (resposta.error?.code === '42703') return consulta(CAMPOS_PRODUTO)
+  return resposta
+}
+
 export async function carregarCatalogo() {
   const [tipos, linhas, divisoes, produtos] = await Promise.all([
     supabase.from('tipos').select('id, nome').order('id'),
     supabase.from('linhas').select('id, nome').order('id'),
     supabase.from('divisoes').select('id, linha_id, nome').order('id'),
-    supabase
-      .from('produtos')
-      .select('id, nome, tipo_id, linha_id, divisao_id, preco, cores, destaque, foto_url')
-      .order('id', { ascending: false }),
+    buscarProdutos(),
   ])
 
   const erro = tipos.error || linhas.error || divisoes.error || produtos.error
@@ -61,6 +69,8 @@ export async function carregarCatalogo() {
       cores: p.cores?.length === 2 ? p.cores : ['#4f7a4a', '#16241a'],
       destaque: p.destaque,
       imagem: p.foto_url || '',
+      descricao: p.descricao || '',
+      disponivel: p.disponivel !== false,
     }))
   )
 }

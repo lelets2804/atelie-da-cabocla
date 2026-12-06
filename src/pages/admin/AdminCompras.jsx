@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MessageCircle, Mail, Phone, Calendar, MapPin, Inbox } from 'lucide-react'
+import { EVENTO_NOVIDADE } from './avisos'
+import { MessageCircle, Mail, Phone, Calendar, Store, Inbox } from 'lucide-react'
+import { linkWhatsCliente, numeroPedido } from '../../lib/whatsapp'
 import {
   listarCompras,
   atualizarStatusCompra,
@@ -28,15 +30,17 @@ function formatarTelefone(d = '') {
 }
 
 function linkWhats(c) {
-  const digitos = c.cliente.whatsapp || ''
-  const numero = digitos.length <= 11 ? `55${digitos}` : digitos
-  const texto = `Olá, ${c.cliente.nome}! Aqui é do Ateliê da Cabocla, sobre a sua compra #${String(c.id).slice(-5)}. Vamos combinar o frete e o pagamento?`
-  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
+  const texto =
+    c.status === 'aguardando'
+      ? `Olá, ${c.cliente.nome}! Aqui é do Ateliê da Cabocla, sobre a sua compra #${numeroPedido(c.id)}. Recebemos o seu pedido! Assim que o Pix for confirmado, combinamos a retirada.`
+      : `Olá, ${c.cliente.nome}! Aqui é do Ateliê da Cabocla, sobre a sua compra #${numeroPedido(c.id)}. Vamos combinar a retirada?`
+  return linkWhatsCliente(c.cliente.whatsapp || '', texto)
 }
 
 function CartaoCompra({ compra, onMudarStatus }) {
   const status = STATUS_COMPRA.find((s) => s.id === compra.status) || STATUS_COMPRA[0]
-  const e = compra.endereco
+  const obs = compra.endereco?.observacao
+  const enderecoAntigo = compra.endereco?.rua ? compra.endereco : null
 
   return (
     <motion.li
@@ -51,7 +55,7 @@ function CartaoCompra({ compra, onMudarStatus }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-texto text-xs uppercase tracking-widest text-ouro/70">
-            Compra #{String(compra.id).slice(-5)}
+            Compra #{numeroPedido(compra.id)}
           </p>
           <h3 className="font-elegante text-2xl font-semibold text-creme">
             {compra.cliente.nome}
@@ -101,7 +105,7 @@ function CartaoCompra({ compra, onMudarStatus }) {
         ))}
         <li className="flex items-center justify-between border-t border-linha pt-3">
           <span className="font-texto text-xs text-creme/60">
-            {PAGAMENTO[compra.pagamento] || compra.pagamento} · frete a combinar
+            {PAGAMENTO[compra.pagamento] || compra.pagamento} · retirada a combinar
           </span>
           <span className="font-titulo text-lg text-ouro-claro">
             {formatarPreco(compra.total)}
@@ -109,14 +113,19 @@ function CartaoCompra({ compra, onMudarStatus }) {
         </li>
       </ul>
 
-      {/* Endereço */}
+      {/* Retirada */}
       <p className="mt-4 flex items-start gap-2 font-texto text-sm text-creme/75">
-        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ouro/70" />
+        <Store className="mt-0.5 h-4 w-4 shrink-0 text-ouro/70" />
         <span>
-          {e.rua}, {e.numero}
-          {e.complemento ? ` — ${e.complemento}` : ''}
-          <br />
-          {e.bairro} · {e.cidade}/{e.estado} · CEP {e.cep}
+          {enderecoAntigo
+            ? `Endereço (compra antiga): ${enderecoAntigo.rua}, ${enderecoAntigo.numero} · ${enderecoAntigo.bairro} · ${enderecoAntigo.cidade}/${enderecoAntigo.estado}`
+            : 'Retirada combinada pelo WhatsApp'}
+          {obs && (
+            <>
+              <br />
+              <span className="text-creme/55">Observação: {obs}</span>
+            </>
+          )}
         </span>
       </p>
 
@@ -173,6 +182,9 @@ export default function AdminCompras() {
 
   useEffect(() => {
     carregar()
+    // Recarrega sozinho quando chega compra ou pedido novo
+    window.addEventListener(EVENTO_NOVIDADE, carregar)
+    return () => window.removeEventListener(EVENTO_NOVIDADE, carregar)
   }, [carregar])
 
   async function mudarStatus(id, status) {

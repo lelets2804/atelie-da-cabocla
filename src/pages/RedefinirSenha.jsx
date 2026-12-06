@@ -55,7 +55,7 @@ export default function RedefinirSenha() {
             <p className="mt-2 font-elegante text-lg text-creme/70">Você já está dentro da sua conta.</p>
             <button
               onClick={() => navigate('/')}
-              className="mt-8 w-full rounded-full bg-gradient-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite"
+              className="mt-8 w-full rounded-full bg-linear-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite"
             >
               IR PARA A LOJA
             </button>
@@ -69,7 +69,7 @@ export default function RedefinirSenha() {
             <Link
               to="/entrar"
               state={{ modo: 'recuperar' }}
-              className="mt-8 inline-block w-full rounded-full bg-gradient-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite"
+              className="mt-8 inline-block w-full rounded-full bg-linear-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite"
             >
               PEDIR UM NOVO LINK
             </Link>
@@ -119,7 +119,7 @@ export default function RedefinirSenha() {
               <motion.button
                 type="submit"
                 disabled={enviando}
-                className="w-full rounded-full bg-gradient-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite disabled:opacity-60"
+                className="w-full rounded-full bg-linear-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite disabled:opacity-60"
                 whileTap={{ scale: 0.97 }}
               >
                 {enviando ? 'AGUARDE...' : 'SALVAR NOVA SENHA'}

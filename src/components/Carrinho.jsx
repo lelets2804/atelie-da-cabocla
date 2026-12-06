@@ -67,6 +67,7 @@ export default function Carrinho({ aberto, onFechar, itens, onAlterar, onRemover
                             <div>
                               <p className="font-elegante text-xl font-medium leading-tight text-creme">{produto.nome}</p>
                               <p className="mt-0.5 font-texto text-[11px] uppercase tracking-[0.15em] text-creme/40">{produto.divisao}</p>
+                              {produto.disponivel === false && <p className="mt-1 font-texto text-[11px] text-terracota">Esgotada: remova para finalizar</p>}
                             </div>
                             <button onClick={() => onRemover(produto.id)} className="text-creme/50 transition-colors hover:text-terracota" aria-label="Remover">
                               <X className="h-4 w-4" />
@@ -103,6 +104,7 @@ export default function Carrinho({ aberto, onFechar, itens, onAlterar, onRemover
                   </motion.span>
                 </div>
 
+                <p className="mb-4 font-texto text-xs text-creme/50">Pagamento por Pix · retirada combinada pelo WhatsApp</p>
                 <motion.button onClick={finalizar} className="w-full rounded-sm bg-creme py-4 font-texto text-xs font-semibold uppercase tracking-[0.2em] text-noite transition-colors hover:bg-ouro-claro" whileTap={{ scale: 0.98 }}>
                   Finalizar compra
                 </motion.button>

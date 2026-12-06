@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Search, Star, Pencil, Trash2, X, PackageOpen, ImagePlus } from 'lucide-react'
+import { Plus, Search, Star, Pencil, Trash2, X, PackageOpen, ImagePlus, Sparkles, Ban, ExternalLink } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { PRODUTOS, TIPOS, LINHAS } from '../../data/produtos'
-import { salvarProduto, excluirProduto, alternarDestaque } from '../../services/catalogo'
+import { salvarProduto, excluirProduto, alternarDestaque, alternarDisponivel } from '../../services/catalogo'
+import { descricaoPadrao } from '../../utils/descricao'
 import { reduzirImagem } from '../../utils/imagem'
 import MandalaIcone from '../../components/MandalaIcone'
 
@@ -15,6 +17,8 @@ const VAZIO = {
   cores: ['#4f7a4a', '#16241a'],
   imagem: '',
   destaque: false,
+  descricao: '',
+  disponivel: true,
 }
 
 const campo = 'w-full rounded-xl border border-ouro/30 bg-noite/70 px-4 py-3 font-texto text-sm text-creme placeholder:text-creme/40 outline-none transition focus:border-ouro focus:shadow-[0_0_20px_rgba(212,162,76,0.25)] [&>option]:bg-noite'
@@ -189,6 +193,38 @@ function FormularioProduto({ produto, onSalvar, onFechar }) {
           </Campo>
         </div>
 
+        <div className="sm:col-span-2">
+          <Campo rotulo="Descrição da peça">
+            <textarea
+              className={`${campo} min-h-32 resize-y leading-relaxed`}
+              value={d.descricao}
+              onChange={(e) => mudar('descricao', e.target.value)}
+              maxLength={2000}
+              placeholder="Conte como a peça é feita, as contas usadas, o tamanho, para quem é..."
+            />
+          </Campo>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => mudar('descricao', descricaoPadrao(d))}
+              disabled={!d.tipo}
+              className="flex items-center gap-2 font-texto text-xs text-ouro-claro underline-offset-4 hover:underline disabled:opacity-40"
+              title={d.tipo ? 'Escreve um texto pronto para você ajustar' : 'Escolha o tipo primeiro'}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Sugerir descrição
+            </button>
+            <span className="font-texto text-[11px] text-creme/40">
+              {d.descricao.trim() ? `${d.descricao.length}/2000` : 'Se ficar vazio, o site mostra uma descrição automática.'}
+            </span>
+          </div>
+        </div>
+
+        <label className="flex items-center gap-3 sm:col-span-2">
+          <input type="checkbox" checked={d.disponivel} onChange={(e) => mudar('disponivel', e.target.checked)} className="h-5 w-5 accent-[#d4a24c]" />
+          <span className="font-texto text-sm text-creme/85">Disponível para venda <span className="text-creme/45">(desmarque para mostrar como esgotada)</span></span>
+        </label>
+
         <label className="flex items-center gap-3 sm:col-span-2">
           <input type="checkbox" checked={d.destaque} onChange={(e) => mudar('destaque', e.target.checked)} className="h-5 w-5 accent-[#d4a24c]" />
           <span className="font-texto text-sm text-creme/85">Mostrar nos destaques da página inicial</span>
@@ -201,7 +237,7 @@ function FormularioProduto({ produto, onSalvar, onFechar }) {
         <motion.button type="button" onClick={onFechar} disabled={salvando} className="rounded-full border border-ouro/40 px-6 py-3 font-titulo text-xs tracking-widest text-creme/80 disabled:opacity-60" whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.95 }}>
           CANCELAR
         </motion.button>
-        <motion.button type="submit" disabled={lendo || salvando} className="rounded-full bg-gradient-to-r from-ouro to-ouro-claro px-8 py-3 font-titulo text-xs font-bold tracking-widest text-noite disabled:opacity-60" whileHover={{ scale: 1.04, boxShadow: '0 0 25px rgba(212,162,76,0.5)' }} whileTap={{ scale: 0.95 }}>
+        <motion.button type="submit" disabled={lendo || salvando} className="rounded-full bg-linear-to-r from-ouro to-ouro-claro px-8 py-3 font-titulo text-xs font-bold tracking-widest text-noite disabled:opacity-60" whileHover={{ scale: 1.04, boxShadow: '0 0 25px rgba(212,162,76,0.5)' }} whileTap={{ scale: 0.95 }}>
           {salvando ? 'SALVANDO...' : 'SALVAR PRODUTO'}
         </motion.button>
       </div>
@@ -236,6 +272,12 @@ export default function AdminProdutos() {
     setAviso(resultado.ok ? '' : resultado.erro)
   }
 
+  async function aoAlternarDisponivel(id) {
+    const resultado = await alternarDisponivel(id)
+    atualizar()
+    setAviso(resultado.ok ? '' : resultado.erro)
+  }
+
   async function aoAlternarDestaque(id) {
     const resultado = await alternarDestaque(id)
     atualizar()
@@ -250,11 +292,11 @@ export default function AdminProdutos() {
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="bg-gradient-to-b from-ouro-claro to-ouro bg-clip-text font-titulo text-3xl font-bold text-transparent">Produtos</h1>
+          <h1 className="bg-linear-to-b from-ouro-claro to-ouro bg-clip-text font-titulo text-3xl font-bold text-transparent">Produtos</h1>
           <div className="mt-2 h-px w-24 bg-ouro" />
         </div>
 
-        <motion.button onClick={() => setJanela({ tipo: 'form', produto: null })} className="flex items-center gap-2 rounded-full bg-gradient-to-r from-ouro to-ouro-claro px-6 py-3 font-titulo text-xs font-bold tracking-widest text-noite" whileHover={{ scale: 1.05, boxShadow: '0 0 25px rgba(212,162,76,0.5)' }} whileTap={{ scale: 0.95 }}>
+        <motion.button onClick={() => setJanela({ tipo: 'form', produto: null })} className="flex items-center gap-2 rounded-full bg-linear-to-r from-ouro to-ouro-claro px-6 py-3 font-titulo text-xs font-bold tracking-widest text-noite" whileHover={{ scale: 1.05, boxShadow: '0 0 25px rgba(212,162,76,0.5)' }} whileTap={{ scale: 0.95 }}>
           <Plus className="h-4 w-4" />
           NOVO PRODUTO
         </motion.button>
@@ -294,12 +336,22 @@ export default function AdminProdutos() {
 
                 <div className="min-w-0 flex-1 basis-44">
                   <p className="truncate font-elegante text-xl font-semibold text-creme">{p.nome}</p>
-                  <p className="font-texto text-xs text-creme/60">{p.tipo} · {p.linha} · {p.divisao}</p>
+                  <p className="font-texto text-xs text-creme/60">
+                    {p.tipo} · {p.linha} · {p.divisao}
+                    {!p.disponivel && <span className="ml-2 rounded-full bg-terracota/25 px-2 py-0.5 text-terracota">Esgotada</span>}
+                    {!p.imagem && <span className="ml-2 rounded-full bg-ouro/15 px-2 py-0.5 text-ouro-claro">Sem foto</span>}
+                  </p>
                 </div>
 
                 <p className="font-titulo text-ouro-claro">{formatarPreco(p.preco)}</p>
 
                 <div className="flex items-center gap-1">
+                  <Link to={`/produto/${p.id}`} target="_blank" className="rounded-full p-2 text-creme/70 transition hover:bg-ouro/10 hover:text-ouro-claro" aria-label="Ver na loja" title="Ver na loja">
+                    <ExternalLink className="h-5 w-5" />
+                  </Link>
+                  <button onClick={() => aoAlternarDisponivel(p.id)} className="rounded-full p-2 transition hover:bg-ouro/10" aria-label={p.disponivel ? 'Marcar como esgotada' : 'Marcar como disponível'} title={p.disponivel ? 'Marcar como esgotada' : 'Marcar como disponível'}>
+                    <Ban className={`h-5 w-5 ${p.disponivel ? 'text-creme/40' : 'text-terracota'}`} />
+                  </button>
                   <button onClick={() => aoAlternarDestaque(p.id)} className="rounded-full p-2 transition hover:bg-ouro/10" aria-label={p.destaque ? 'Tirar dos destaques' : 'Colocar nos destaques'} title={p.destaque ? 'Tirar dos destaques' : 'Colocar nos destaques'}>
                     <Star className={`h-5 w-5 ${p.destaque ? 'fill-ouro text-ouro' : 'text-creme/40'}`} />
                   </button>

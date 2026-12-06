@@ -5,7 +5,7 @@ import PedidoPersonalizado from './PedidoPersonalizado'
 import LogoGiratorio from './LogoGiratorio'
 import TituloSecao from './TituloSecao'
 
-import { WHATSAPP, INSTAGRAM } from '../config'
+import { WHATSAPP, INSTAGRAM, EMAIL_CONTATO, RESPONSAVEL, DOCUMENTO } from '../config'
 
 const SUAVE = [0.22, 1, 0.36, 1]
 
@@ -36,7 +36,7 @@ export default function Rodape() {
             viewport={{ once: true }}
             transition={{ duration: 0.9, ease: SUAVE }}
           >
-            Dúvidas ou encomendas? Chame no WhatsApp ou descreva a peça que você imagina no formulário.
+            Dúvidas ou encomendas? Chame no WhatsApp ou descreva a peça que você imagina no formulário. Por enquanto não fazemos envios: a retirada é combinada pelo WhatsApp.
           </motion.p>
 
           <motion.div
@@ -49,6 +49,7 @@ export default function Rodape() {
             {[
               { nome: 'WhatsApp', detalhe: 'Resposta mais rápida', href: linkWhats },
               { nome: 'Instagram', detalhe: `@${INSTAGRAM}`, href: linkInsta },
+              { nome: 'E-mail', detalhe: EMAIL_CONTATO, href: `mailto:${EMAIL_CONTATO}` },
             ].map((c) => (
               <a key={c.nome} href={c.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between bg-[#0a100c] px-6 py-5 transition-colors hover:bg-musgo">
                 <span>
@@ -94,6 +95,7 @@ export default function Rodape() {
               <ul className="mt-4 space-y-2">
                 <li><a href={linkWhats} target="_blank" rel="noreferrer" className="font-texto text-sm text-creme/70 transition-colors hover:text-creme">WhatsApp</a></li>
                 <li><a href={linkInsta} target="_blank" rel="noreferrer" className="font-texto text-sm text-creme/70 transition-colors hover:text-creme">Instagram</a></li>
+                <li><a href={`mailto:${EMAIL_CONTATO}`} className="break-all font-texto text-sm text-creme/70 transition-colors hover:text-creme">{EMAIL_CONTATO}</a></li>
               </ul>
             </div>
           </div>
@@ -111,7 +113,10 @@ export default function Rodape() {
         </div>
         <div className="border-t border-linha">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-6 font-texto text-xs text-creme/35">
-            <p>© {new Date().getFullYear()} Ateliê da Cabocla. Todos os direitos reservados.</p>
+            <p>
+              © {new Date().getFullYear()} Ateliê da Cabocla · {RESPONSAVEL}
+              {DOCUMENTO ? ` · ${DOCUMENTO}` : ''}. Todos os direitos reservados.
+            </p>
             <Link to="/privacidade" className="transition-colors hover:text-creme/70">
               Política de Privacidade
             </Link>

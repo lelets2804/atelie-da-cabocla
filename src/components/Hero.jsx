@@ -1,12 +1,40 @@
-import { lazy, Suspense, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
+import LogoGiratorio from './LogoGiratorio'
 
 // O 3D só é baixado depois que a página aparece, para o site abrir rápido
 const Guia3D = lazy(() => import('./Guia3D'))
 
 const SUAVE = [0.22, 1, 0.36, 1]
+
+// Em conexão lenta ou com "economia de dados" ligada, mostra a marca em vez do 3D (que pesa ~250 KB)
+function conexaoLeve() {
+  const c = navigator.connection
+  return !!c && (c.saveData || ['slow-2g', '2g', '3g'].includes(c.effectiveType))
+}
+
+// Espera a página terminar de abrir antes de baixar o 3D
+function useMostrar3D() {
+  const [mostrar, setMostrar] = useState(false)
+  useEffect(() => {
+    if (conexaoLeve()) return
+    const quandoLivre = window.requestIdleCallback || ((fn) => setTimeout(fn, 600))
+    const cancelar = window.cancelIdleCallback || clearTimeout
+    const id = quandoLivre(() => setMostrar(true), { timeout: 2000 })
+    return () => cancelar(id)
+  }, [])
+  return mostrar
+}
+
+function MarcaEstatica() {
+  return (
+    <div className="flex h-full w-full items-center justify-center">
+      <LogoGiratorio className="h-[70%] w-[70%] opacity-60" />
+    </div>
+  )
+}
 
 const LINHAS_TITULO = [
   { texto: 'Feito à mão,' },
@@ -22,6 +50,7 @@ const PILARES = [
 
 export default function Hero() {
   const secao = useRef(null)
+  const mostrar3D = useMostrar3D()
   const { scrollYProgress } = useScroll({ target: secao, offset: ['start start', 'end start'] })
   const subirTexto = useTransform(scrollYProgress, [0, 1], [0, -120])
   const sumirTexto = useTransform(scrollYProgress, [0, 0.7], [1, 0])
@@ -101,9 +130,13 @@ export default function Hero() {
           animate={{ opacity: 1 }}
           transition={{ duration: 1.6, delay: 0.4 }}
         >
-          <Suspense fallback={null}>
-            <Guia3D />
-          </Suspense>
+          {mostrar3D ? (
+            <Suspense fallback={null}>
+              <Guia3D />
+            </Suspense>
+          ) : conexaoLeve() ? (
+            <MarcaEstatica />
+          ) : null}
         </motion.div>
       </div>
 

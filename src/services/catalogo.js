@@ -114,6 +114,8 @@ export async function salvarProduto(dados) {
       cores: dados.cores,
       destaque: !!dados.destaque,
       foto_url: fotoUrl,
+      descricao: (dados.descricao || '').trim(),
+      disponivel: dados.disponivel !== false,
     }
 
     const consulta = anterior
@@ -144,6 +146,14 @@ export async function alternarDestaque(id) {
   if (!produto) return { ok: false, erro: 'Produto não encontrado.' }
   return aplicar(
     supabase.from('produtos').update({ destaque: !produto.destaque }).eq('id', id).select('id')
+  )
+}
+
+export async function alternarDisponivel(id) {
+  const produto = PRODUTOS.find((p) => p.id === id)
+  if (!produto) return { ok: false, erro: 'Produto não encontrado.' }
+  return aplicar(
+    supabase.from('produtos').update({ disponivel: !produto.disponivel }).eq('id', id).select('id')
   )
 }
 

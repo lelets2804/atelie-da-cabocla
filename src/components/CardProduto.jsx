@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { Plus, Check } from 'lucide-react'
 import MandalaIcone from './MandalaIcone'
@@ -83,6 +84,15 @@ export default function CardProduto({ produto, onAdicionar, indice = 0, grande =
           {/* Escurece a base para o botão ficar legível */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/45 to-transparent" />
 
+          {/* A foto inteira leva para a página da peça */}
+          <Link to={`/produto/${produto.id}`} className="absolute inset-0 z-5" aria-label={`Ver detalhes: ${produto.nome}`} />
+
+          {!produto.disponivel && (
+            <span className="absolute right-4 top-4 z-10 bg-terracota px-2.5 py-1 font-texto text-[10px] font-semibold uppercase tracking-[0.18em] text-creme">
+              Esgotada
+            </span>
+          )}
+
           {selo && (
             <span className="absolute left-4 top-4 z-10 bg-creme px-2.5 py-1 font-texto text-[10px] font-semibold uppercase tracking-[0.18em] text-noite">
               {selo}
@@ -90,7 +100,7 @@ export default function CardProduto({ produto, onAdicionar, indice = 0, grande =
           )}
 
           {/* Botão rápido: sobe no hover (no celular fica sempre visível) */}
-          <button
+          {produto.disponivel !== false && <button
             onClick={adicionar}
             className={`absolute inset-x-3 bottom-3 z-10 flex items-center justify-center gap-2 py-3 font-texto sm:py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] transition-all duration-500 ease-suave [@media(hover:hover)]:translate-y-[130%] [@media(hover:hover)]:group-hover:translate-y-0 ${
               adicionado ? 'bg-ouro text-noite' : 'bg-creme text-noite hover:bg-ouro-claro'
@@ -98,7 +108,7 @@ export default function CardProduto({ produto, onAdicionar, indice = 0, grande =
           >
             {adicionado ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {adicionado ? 'Adicionado' : <>Adicionar<span className="hidden sm:inline">&nbsp;à sacola</span></>}
-          </button>
+          </button>}
         </motion.div>
       </div>
 
@@ -108,7 +118,7 @@ export default function CardProduto({ produto, onAdicionar, indice = 0, grande =
             {[produto.tipo, produto.divisao || produto.linha].filter(Boolean).join(' · ')}
           </p>
           <h3 className={`mt-1.5 font-elegante font-medium leading-tight text-creme ${grande ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-xl sm:text-2xl'}`}>
-            {produto.nome}
+            <Link to={`/produto/${produto.id}`} className="transition-colors hover:text-ouro-claro">{produto.nome}</Link>
           </h3>
         </div>
         <p className={`shrink-0 font-texto sm:pt-5 font-medium text-ouro-claro ${grande ? 'text-lg' : 'text-base'}`}>

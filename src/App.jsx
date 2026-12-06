@@ -1,24 +1,48 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Rodape from './components/Rodape'
 import Carrinho from './components/Carrinho'
 import RotaCliente from './components/RotaCliente'
 import Home from './pages/Home'
-import Produtos from './pages/Produtos'
-import Entrar from './pages/Entrar'
-import Conta from './pages/Conta'
-import Checkout from './pages/Checkout'
-import Privacidade from './pages/Privacidade'
-import RedefinirSenha from './pages/RedefinirSenha'
-import AdminLayout from './pages/admin/AdminLayout'
-import AdminCompras from './pages/admin/AdminCompras'
-import AdminPedidos from './pages/admin/AdminPedidos'
-import AdminProdutos from './pages/admin/AdminProdutos'
-import AdminCategorias from './pages/admin/AdminCategorias'
 import RotaProtegida from './pages/admin/RotaProtegida'
 import { usuarioAtual, sair } from './services/auth'
 import { PRODUTOS } from './data/produtos'
+import { usePagina } from './lib/pagina'
+
+// Cada página só é baixada quando alguém abre (o site inicial fica bem mais leve).
+// O painel administrativo inteiro fica separado: quem não é admin nunca o recebe.
+const Produtos = lazy(() => import('./pages/Produtos'))
+const Produto = lazy(() => import('./pages/Produto'))
+const Entrar = lazy(() => import('./pages/Entrar'))
+const Conta = lazy(() => import('./pages/Conta'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const Privacidade = lazy(() => import('./pages/Privacidade'))
+const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
+const NaoEncontrada = lazy(() => import('./pages/NaoEncontrada'))
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
+const AdminCompras = lazy(() => import('./pages/admin/AdminCompras'))
+const AdminPedidos = lazy(() => import('./pages/admin/AdminPedidos'))
+const AdminProdutos = lazy(() => import('./pages/admin/AdminProdutos'))
+const AdminCategorias = lazy(() => import('./pages/admin/AdminCategorias'))
+
+function Carregando() {
+  return (
+    <div className="flex min-h-screen items-center justify-center" aria-label="Carregando">
+      <span className="h-8 w-8 animate-spin rounded-full border border-ouro/30 border-t-ouro" />
+    </div>
+  )
+}
+
+// Título da aba nas páginas fixas
+const TITULOS = {
+  '/produtos': 'Catálogo',
+  '/entrar': 'Entrar',
+  '/conta': 'Minha conta',
+  '/checkout': 'Finalizar compra',
+  '/privacidade': 'Política de Privacidade',
+  '/redefinir-senha': 'Nova senha',
+}
 
 // Ao trocar de página, volta ao topo (ou desce até a seção do link, como #sobre)
 function RolarParaOLocal() {
@@ -59,6 +83,8 @@ export default function App() {
   })
   const [carrinhoAberto, setCarrinhoAberto] = useState(false)
 
+  usePagina(TITULOS[pathname], undefined, !(pathname in TITULOS || pathname === '/'))
+
   useEffect(() => {
     localStorage.setItem('carrinho', JSON.stringify(itens))
   }, [itens])
@@ -68,14 +94,11 @@ export default function App() {
     setCarrinhoAberto(false)
     atualizar((n) => n + 1)
     // Se estiver numa página que exige login, volta para o início
-    if (['/produtos', '/conta', '/checkout'].includes(pathname)) navigate('/')
+    if (['/conta', '/checkout'].includes(pathname)) navigate('/')
   }
 
+  // A sacola abre para qualquer pessoa; o login só é pedido ao finalizar a compra
   function abrirCarrinho() {
-    if (!usuario) {
-      navigate('/entrar', { state: { de: pathname, aviso: true } })
-      return
-    }
     setCarrinhoAberto(true)
   }
 
@@ -121,6 +144,7 @@ export default function App() {
     return (
       <>
         <RolarParaOLocal />
+        <Suspense fallback={<Carregando />}>
         <Routes>
           <Route path="/admin/login" element={<Navigate to="/entrar" replace />} />
           <Route
@@ -139,6 +163,7 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
+        </Suspense>
       </>
     )
   }
@@ -148,22 +173,17 @@ export default function App() {
     <>
       <RolarParaOLocal />
       <Navbar
-        quantidadeCarrinho={usuario ? totalItens : 0}
+        quantidadeCarrinho={totalItens}
         onAbrirCarrinho={abrirCarrinho}
         usuario={usuario}
         onSair={aoSair}
       />
       <main>
+        <Suspense fallback={<Carregando />}>
         <Routes>
           <Route path="/" element={<Home onAdicionar={adicionar} />} />
-          <Route
-            path="/produtos"
-            element={
-              <RotaCliente>
-                <Produtos onAdicionar={adicionar} />
-              </RotaCliente>
-            }
-          />
+          <Route path="/produtos" element={<Produtos onAdicionar={adicionar} />} />
+          <Route path="/produto/:id" element={<Produto onAdicionar={adicionar} />} />
           <Route
             path="/conta"
             element={
@@ -175,7 +195,7 @@ export default function App() {
           <Route
             path="/checkout"
             element={
-              <RotaCliente>
+              <RotaCliente aviso="Para finalizar a compra, entre ou crie sua conta. Sua sacola continua guardada.">
                 <Checkout itens={itensAtuais} onFinalizada={() => setItens([])} />
               </RotaCliente>
             }
@@ -183,12 +203,13 @@ export default function App() {
           <Route path="/entrar" element={<Entrar />} />
           <Route path="/redefinir-senha" element={<RedefinirSenha />} />
           <Route path="/privacidade" element={<Privacidade />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NaoEncontrada />} />
         </Routes>
+        </Suspense>
       </main>
       <Rodape />
       <Carrinho
-        aberto={carrinhoAberto && !!usuario}
+        aberto={carrinhoAberto}
         onFechar={() => setCarrinhoAberto(false)}
         itens={itensAtuais}
         onAlterar={alterarQuantidade}

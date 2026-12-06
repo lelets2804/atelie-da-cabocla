@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { EVENTO_NOVIDADE } from './avisos'
 import { MessageCircle, Mail, Phone, Calendar, Inbox } from 'lucide-react'
 import { listarPedidos, atualizarStatus } from '../../services/pedidos'
+import { numeroPedido } from '../../lib/whatsapp'
 
 const STATUS = [
   { id: 'novo', nome: 'Recebido', cor: 'border-ouro/60 bg-ouro/15 text-ouro-claro' },
@@ -21,7 +23,7 @@ function formatarTelefone(d = '') {
 function linkWhats(p) {
   const digitos = p.whatsapp || ''
   const numero = digitos.length <= 11 ? `55${digitos}` : digitos
-  const texto = `Olá, ${p.nome}! Aqui é do Ateliê da Cabocla, sobre o seu pedido personalizado #${String(p.id).slice(-5)}.`
+  const texto = `Olá, ${p.nome}! Aqui é do Ateliê da Cabocla, sobre o seu pedido personalizado #${numeroPedido(p.id)}.`
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
 }
 
@@ -41,7 +43,7 @@ function CartaoPedido({ pedido, onMudarStatus }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-texto text-xs uppercase tracking-widest text-ouro/70">
-            Pedido #{String(pedido.id).slice(-5)}
+            Pedido #{numeroPedido(pedido.id)}
           </p>
           <h3 className="font-elegante text-2xl font-semibold text-creme">{pedido.nome}</h3>
         </div>
@@ -132,6 +134,9 @@ export default function AdminPedidos() {
 
   useEffect(() => {
     carregar()
+    // Recarrega sozinho quando chega compra ou pedido novo
+    window.addEventListener(EVENTO_NOVIDADE, carregar)
+    return () => window.removeEventListener(EVENTO_NOVIDADE, carregar)
   }, [carregar])
 
   async function mudarStatus(id, status) {

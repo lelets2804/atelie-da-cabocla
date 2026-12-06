@@ -3,8 +3,9 @@ import { supabase } from '../lib/supabase'
 export const STATUS_COMPRA = [
   { id: 'aguardando', nome: 'Aguardando pagamento' },
   { id: 'pago', nome: 'Pago' },
-  { id: 'enviado', nome: 'Enviado' },
-  { id: 'entregue', nome: 'Entregue' },
+  // "enviado" e "entregue" mantêm o nome antigo no banco; para a cliente aparecem como retirada
+  { id: 'enviado', nome: 'Pronto para retirada' },
+  { id: 'entregue', nome: 'Retirado' },
   { id: 'cancelado', nome: 'Cancelado' },
 ]
 

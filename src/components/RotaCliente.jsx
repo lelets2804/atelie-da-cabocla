@@ -2,7 +2,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { usuarioAtual } from '../services/auth'
 
 // Só deixa passar quem estiver logado; os outros vão para a tela de entrar
-export default function RotaCliente({ children }) {
+export default function RotaCliente({ children, aviso = true }) {
   const usuario = usuarioAtual()
   const local = useLocation()
 
@@ -11,7 +11,7 @@ export default function RotaCliente({ children }) {
       <Navigate
         to="/entrar"
         replace
-        state={{ de: local.pathname + local.hash, aviso: true }}
+        state={{ de: local.pathname + local.hash, aviso }}
       />
     )
   }

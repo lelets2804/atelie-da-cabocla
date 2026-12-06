@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Lock } from 'lucide-react'
-import { EMAIL_CONTATO, NOME_LOJA, POLITICA_ATUALIZADA_EM, RESPONSAVEL } from '../config'
+import { EMAIL_CONTATO, NOME_LOJA, POLITICA_ATUALIZADA_EM, RESPONSAVEL, DOCUMENTO } from '../config'
 
 export default function Privacidade() {
   return (
@@ -18,11 +18,32 @@ export default function Privacidade() {
         <p className="mt-6 font-texto text-sm text-creme/70">Atualizada em {POLITICA_ATUALIZADA_EM}.</p>
 
         <div className="mt-8 space-y-6 font-elegante text-lg leading-relaxed text-creme/85">
-          <p>Esta política explica como {NOME_LOJA}{RESPONSAVEL ? `, responsável por ${RESPONSAVEL},` : ''} utiliza os dados informados ao navegar e realizar pedidos.</p>
-          <p>Coletamos nome, e-mail, WhatsApp e endereço de entrega para criar sua conta, processar pedidos, calcular a entrega e entrar em contato sobre a compra.</p>
-          <p>Os dados são usados apenas para prestar o serviço solicitado e não são vendidos a terceiros. Serviços de hospedagem e pagamento podem processar dados conforme suas próprias políticas.</p>
-          <p>Você pode pedir acesso, correção ou exclusão dos seus dados por meio do contato informado nesta página{EMAIL_CONTATO ? ': ' : '.'}{EMAIL_CONTATO && <strong className="text-ouro-claro"> {EMAIL_CONTATO}</strong>}</p>
-          <p>Ao utilizar o site e aceitar esta política, você autoriza o tratamento dos dados necessários para concluir seu pedido.</p>
+          <p>
+            Esta política explica como o {NOME_LOJA}, de responsabilidade de {RESPONSAVEL}
+            {DOCUMENTO ? ` (${DOCUMENTO})` : ''}, usa os dados informados por quem navega e compra no site.
+          </p>
+          <p>
+            <strong className="text-creme">Quais dados coletamos:</strong> nome, e-mail e WhatsApp, informados ao criar a conta;
+            os itens de cada compra e as observações que você escrever; e a descrição dos pedidos personalizados.
+            Não pedimos endereço, porque as peças são retiradas pessoalmente.
+          </p>
+          <p>
+            <strong className="text-creme">Para que usamos:</strong> criar e manter sua conta, registrar suas compras e pedidos,
+            falar com você pelo WhatsApp ou e-mail sobre o pagamento e a retirada, e mostrar o andamento em Minha conta.
+          </p>
+          <p>
+            <strong className="text-creme">Pagamento:</strong> é feito por Pix, direto no aplicativo do seu banco.
+            O site não recebe nem guarda dados bancários ou de cartão.
+          </p>
+          <p>
+            <strong className="text-creme">Com quem compartilhamos:</strong> os dados não são vendidos nem cedidos a terceiros.
+            Eles ficam guardados em serviços de hospedagem e banco de dados (Supabase e Vercel), que os processam apenas para o site funcionar.
+          </p>
+          <p>
+            <strong className="text-creme">Seus direitos (LGPD):</strong> você pode pedir acesso, correção ou exclusão dos seus dados
+            a qualquer momento pelo e-mail <a href={`mailto:${EMAIL_CONTATO}`} className="text-ouro-claro underline underline-offset-4">{EMAIL_CONTATO}</a>.
+          </p>
+          <p>Ao usar o site e confirmar uma compra, você concorda com o uso dos dados necessários para concluir o seu pedido, como descrito aqui.</p>
         </div>
 
         <Link to="/" className="mt-10 inline-block rounded-full border border-ouro px-8 py-3 font-texto text-xs font-semibold uppercase tracking-widest text-ouro-claro">

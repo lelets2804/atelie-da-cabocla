@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { User, Mail, Phone, ClipboardList, ShoppingBag, MapPin } from 'lucide-react'
+import { User, Mail, Phone, ClipboardList, ShoppingBag, Store, MessageCircle } from 'lucide-react'
 import { usuarioAtual } from '../services/auth'
 import { listarPedidosDoUsuario } from '../services/pedidos'
 import { listarComprasDoUsuario } from '../services/compras'
+import PagamentoPix from '../components/PagamentoPix'
+import { linkWhatsLoja, mensagemCompra, numeroPedido } from '../lib/whatsapp'
 
 const ETAPAS_PEDIDO = [
   ['novo', 'Recebido'],
@@ -17,11 +19,33 @@ const ETAPAS_PEDIDO = [
 const ETAPAS_COMPRA = [
   ['aguardando', 'Aguardando pagamento'],
   ['pago', 'Pago'],
-  ['enviado', 'Enviado'],
-  ['entregue', 'Entregue'],
+  ['enviado', 'Pronto para retirar'],
+  ['entregue', 'Retirado'],
 ]
 
 const PAGAMENTO = { pix: 'Pix', cartao: 'Cartão de crédito' }
+
+// Mostra o Pix (QR Code e copia e cola) das compras ainda não pagas
+function PagarDepois({ compra }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <div className="mt-4">
+      {aberto ? (
+        <>
+          <PagamentoPix valor={compra.total} numeroPedido={numeroPedido(compra.id)} compacto />
+          <a href={linkWhatsLoja(mensagemCompra(compra))} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 font-texto text-xs font-semibold uppercase tracking-[0.18em] text-ouro-claro underline decoration-ouro/50 underline-offset-[6px]">
+            <MessageCircle className="h-4 w-4" />
+            Enviar comprovante no WhatsApp
+          </a>
+        </>
+      ) : (
+        <button type="button" onClick={() => setAberto(true)} className="rounded-full bg-creme px-5 py-2 font-texto text-[11px] font-semibold uppercase tracking-[0.18em] text-noite">
+          Pagar com Pix
+        </button>
+      )}
+    </div>
+  )
+}
 
 function formatarPreco(valor) {
   return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -141,7 +165,7 @@ export default function Conta() {
               {compras.map((c, i) => (
                 <motion.li key={c.id} className="rounded-sm border border-linha bg-musgo/40 p-6 backdrop-blur" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + i * 0.1 }}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-titulo text-sm text-ouro-claro">Compra #{String(c.id).slice(-5)}</p>
+                    <p className="font-titulo text-sm text-ouro-claro">Compra #{numeroPedido(c.id)}</p>
                     <p className="font-texto text-xs text-creme/50">{new Date(c.criadoEm).toLocaleDateString('pt-BR')}</p>
                   </div>
 
@@ -160,13 +184,11 @@ export default function Conta() {
                   </div>
 
                   <p className="mt-3 flex items-start gap-2 font-texto text-xs text-creme/55">
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ouro/70" />
-                    <span>
-                      {c.endereco.rua}, {c.endereco.numero}
-                      {c.endereco.complemento ? ` — ${c.endereco.complemento}` : ''} ·{' '}
-                      {c.endereco.bairro} · {c.endereco.cidade}/{c.endereco.estado}
-                    </span>
+                    <Store className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ouro/70" />
+                    <span>Retirada combinada pelo WhatsApp{c.endereco?.observacao ? ` · ${c.endereco.observacao}` : ''}</span>
                   </p>
+
+                  {c.status === 'aguardando' && <PagarDepois compra={c} />}
 
                   <Progresso etapas={ETAPAS_COMPRA} status={c.status} />
                 </motion.li>
@@ -193,7 +215,7 @@ export default function Conta() {
               {pedidos.map((p, i) => (
                 <motion.li key={p.id} className="rounded-sm border border-linha bg-musgo/40 p-6 backdrop-blur" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 + i * 0.1 }}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-titulo text-sm text-ouro-claro">Pedido #{String(p.id).slice(-5)}</p>
+                    <p className="font-titulo text-sm text-ouro-claro">Pedido #{numeroPedido(p.id)}</p>
                     <p className="font-texto text-xs text-creme/50">{new Date(p.criadoEm).toLocaleDateString('pt-BR')}</p>
                   </div>
                   <p className="mt-2 font-elegante text-xl text-creme">{[p.tipo, p.linha, p.divisao].filter(Boolean).join(' · ')}</p>

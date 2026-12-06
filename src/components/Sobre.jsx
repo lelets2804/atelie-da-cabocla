@@ -5,9 +5,9 @@ import TituloSecao from './TituloSecao'
 const SUAVE = [0.22, 1, 0.36, 1]
 
 const PILARES = [
-  { titulo: 'Feito à mão', texto: 'Cada peça é produzida com cuidado, uma a uma, sem pressa e sem produção em série.' },
-  { titulo: 'Com fé e respeito', texto: 'Cores, contas e firmas escolhidas com respeito aos fundamentos de cada linha.' },
-  { titulo: 'Sob encomenda', texto: 'Você conta como imagina a sua peça e a gente cria junto com você.' },
+  { titulo: 'Feito à mão', texto: 'Cada conta é escolhida e passada no fio uma a uma. Nada de produção em série: cada peça é única.' },
+  { titulo: 'Com fundamento', texto: 'Cores, contas e firmas respeitam a tradição de cada orixá e de cada entidade.' },
+  { titulo: 'Do seu jeito', texto: 'Não achou a peça que procura? Conte como imagina e a gente cria junto com você.' },
 ]
 
 // Ornamento que se desenha quando aparece na tela e gira de leve com a rolagem
@@ -86,7 +86,6 @@ export default function Sobre() {
         </div>
 
         <div className="lg:col-span-6 lg:col-start-7 lg:pt-28">
-          {/* TROQUE ESTES TEXTOS pelos da loja */}
           <motion.p
             className="font-elegante text-[clamp(1.6rem,2.6vw,2.25rem)] leading-[1.3] text-creme/90"
             initial={{ opacity: 0, y: 30 }}
@@ -94,7 +93,7 @@ export default function Sobre() {
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 1, ease: SUAVE }}
           >
-            O Ateliê da Cabocla nasceu do desejo de levar artigos religiosos feitos com fé, carinho e respeito à tradição para quem caminha com os orixás e as entidades.
+            Cada peça do Ateliê da Cabocla nasce devagar, conta por conta, nas mãos de Vitória d&apos;Jurema, com fé, firmeza e o cuidado de quem sabe o valor do que uma guia carrega.
           </motion.p>
           <motion.p
             className="mt-8 max-w-xl font-texto text-base leading-relaxed text-creme/60"
@@ -103,7 +102,7 @@ export default function Sobre() {
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 1, ease: SUAVE, delay: 0.1 }}
           >
-            Aqui você encontra guias, brajás, pulseiras e peças personalizadas, produzidas para acompanhar a sua caminhada.
+            Aqui você encontra guias, brajás e pulseiras para quem caminha com os orixás e as entidades, feitas com respeito às cores e aos fundamentos de cada linha. E se a peça que você procura ainda não existe, ela pode ser feita sob medida para a sua caminhada.
           </motion.p>
 
           <div className="mx-auto mt-16 max-w-xs lg:hidden">

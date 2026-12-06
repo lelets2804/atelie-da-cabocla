@@ -123,7 +123,7 @@ export default function Entrar() {
 
         {aviso && (
           <motion.p className="mt-5 rounded-xl border border-ouro/30 bg-ouro/10 px-4 py-3 text-center font-texto text-sm text-ouro-claro" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-            Para continuar, entre ou crie a sua conta.
+            {typeof aviso === 'string' ? aviso : 'Para continuar, entre ou crie a sua conta.'}
           </motion.p>
         )}
 
@@ -133,7 +133,7 @@ export default function Entrar() {
           {[['entrar', 'Entrar'], ['criar', 'Criar conta']].map(([id, nome]) => (
             <button key={id} type="button" onClick={() => trocarModo(id)} className="relative flex-1 rounded-full py-2 font-texto text-sm">
               {modo === id && (
-                <motion.span layoutId="aba-ativa" className="absolute inset-0 rounded-full bg-gradient-to-r from-ouro to-ouro-claro" transition={{ type: 'spring', stiffness: 300, damping: 25 }} />
+                <motion.span layoutId="aba-ativa" className="absolute inset-0 rounded-full bg-linear-to-r from-ouro to-ouro-claro" transition={{ type: 'spring', stiffness: 300, damping: 25 }} />
               )}
               <span className={`relative z-10 ${modo === id ? 'font-medium text-noite' : 'text-creme'}`}>{nome}</span>
             </button>
@@ -204,7 +204,7 @@ export default function Entrar() {
             )}
           </AnimatePresence>
 
-          <motion.button type="submit" disabled={enviando} className="w-full rounded-full bg-gradient-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite disabled:opacity-60" whileHover={{ scale: 1.03, boxShadow: '0 0 30px rgba(212,162,76,0.6)' }} whileTap={{ scale: 0.97 }}>
+          <motion.button type="submit" disabled={enviando} className="w-full rounded-full bg-linear-to-r from-ouro to-ouro-claro py-4 font-titulo text-sm font-bold tracking-widest text-noite disabled:opacity-60" whileHover={{ scale: 1.03, boxShadow: '0 0 30px rgba(212,162,76,0.6)' }} whileTap={{ scale: 0.97 }}>
             {enviando ? 'AGUARDE...' : modo === 'entrar' ? 'ENTRAR' : modo === 'criar' ? 'CRIAR MINHA CONTA' : 'ENVIAR LINK'}
           </motion.button>
         </form>
